@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#133e33"><meta name="apple-mobile-web-app-capable" content="yes"><title>台越生活成本與購買力比較工具｜林黛米之家</title><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css"><script defer src="app.js"></script></head>
+<body><header><div class="brand"><img src="icons/icon-192.png" alt="">林黛米之家</div><span>台越生活工具集 · V1.0</span></header>
+<main><div class="intro"><div><h1>台越生活成本與購買力比較工具</h1><p>用一筆消費占月收入的比例，比較兩地的生活負擔。</p></div><button id="reset">↺　恢復預設值</button></div>
+<div class="layout"><section><h2>收入與消費設定</h2><div id="settings"></div><label for="direction">換算方向</label><select id="direction"><option value="tw">台灣換算至越南</option><option value="vn">越南換算至台灣</option></select><label for="amount">商品價格 <span id="currency"></span></label><input id="amount" type="number" min="0" step="any" inputmode="decimal"><div id="quick"></div></section>
+<div class="output"><article aria-live="polite"><div class="resulthead"><span class="pulse"></span> 同等收入負擔</div><h2 id="result">—</h2><div id="short"></div><div class="metrics"><div>占月收入比例<strong id="share">—</strong></div><div>收入係數<strong id="factor">—</strong></div></div></article>
+<section><h2>各地區即時對照</h2><p class="sub" id="caption"></p><div id="rows"></div></section></div></div>
+<footer><b>資料說明</b><p>所有初始薪資沿用開發原型，待重新查核。台灣全國採經常性薪資中位數，城市採含獎金的全年總薪資中位數除以十二。越南統計收入採平均數。</p><p id="offline" role="status"></p></footer></main></body></html>
