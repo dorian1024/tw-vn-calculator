@@ -53,3 +53,11 @@
 .language-buttons button[aria-pressed="true"] { background: var(--chip); }
 @media (max-width: 760px) { header { flex-wrap: wrap; } }
 @media (max-width: 480px) { .brand { white-space: normal; } }
+
+.price-comparison { margin-top: 20px; }
+.price-comparison-inputs,
+.price-comparison-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.price-comparison-results { margin-top: 16px; }
+.price-comparison-results > div { padding: 10px 12px; border-radius: 8px; background: var(--chip); }
+.price-comparison-results b { display: block; font-size: 1.25rem; overflow-wrap: anywhere; }
+#priceComparisonResult { grid-column: 1 / -1; margin: 0; }

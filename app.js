@@ -1,7 +1,7 @@
 'use strict';
 const get = id => document.getElementById(id);
 const key = 'tw-vn-calculator.settings';
-const defaults = {tw:'full', vn:'zone-1', twCustom:'', vnCustom:'', direction:'tw', amount:'100', language:'zh-Hant'};
+const defaults = {tw:'full', vn:'zone-1', twCustom:'', vnCustom:'', direction:'tw', amount:'100', twPrice:'', vnPrice:'', language:'zh-Hant'};
 const units = {tw:'TWD', vn:'VND'};
 const sources = {
   full: 'https://www.stat.gov.tw/News_Content.aspx?n=3703&s=235863',
@@ -48,7 +48,9 @@ function restore(){
       if(typeof saved[c+'Custom']==='string') state[c+'Custom']=saved[c+'Custom'];
     }
     if(['tw','vn'].includes(saved.direction)) state.direction=saved.direction;
-    if(typeof saved.amount==='string') state.amount=saved.amount;
+    for (const id of ['amount', 'twPrice', 'vnPrice']) {
+      if (typeof saved[id] === 'string') state[id] = saved[id];
+    }
   } catch {}
 }
 function save(){try{localStorage.setItem(key,JSON.stringify(state));}catch{}}
@@ -93,8 +95,35 @@ function localize() {
   }
   if (offlineStatus) get('offline').textContent = copy[offlineStatus];
 }
+function renderPriceComparison(copy) {
+  const shares = {};
+  let invalidPrice = false;
+  for (const country of ['tw', 'vn']) {
+    const id = country + 'Price';
+    const price = parse(state[id]);
+    const monthlyIncome = income(country);
+    const share = price / monthlyIncome * 100;
+    const priceValid = Number.isFinite(price) && price >= 0;
+    const inputInvalid = get(id).validity.badInput || (state[id] !== '' && !priceValid);
+    get(id).setAttribute('aria-invalid', String(inputInvalid));
+    invalidPrice ||= inputInvalid;
+    shares[country] = priceValid && monthlyIncome > 0 && Number.isFinite(monthlyIncome)
+      && Number.isFinite(share) ? share : NaN;
+    get(id + 'Share').textContent = Number.isFinite(shares[country]) ? number(shares[country], 4) + '%' : '—';
+  }
+
+  const gap = shares.tw - shares.vn;
+  const result = get('priceComparisonResult');
+  if (invalidPrice) result.textContent = copy.invalidPrice;
+  else if (!state.twPrice || !state.vnPrice) result.textContent = copy.priceMissing;
+  else if (!Number.isFinite(gap)) result.textContent = copy.invalidRange;
+  else if (Math.abs(gap) < 0.00005) result.textContent = copy.priceTie;
+  else result.textContent = copy.priceHigher(copy[gap > 0 ? 'tw' : 'vn'], number(Math.abs(gap), 4));
+}
+
 function render(){
   const copy = strings();
+  renderPriceComparison(copy);
   for(const c of ['tw','vn']){
     const region=data[c].find(r=>r.id===state[c]);
     const valid=Number.isFinite(income(c)) && income(c)>0;
@@ -140,7 +169,7 @@ function sync(){
   render();
 }
 async function start(){
-  const res=await fetch('./data.json?v=V1.3.09');
+  const res=await fetch('./data.json?v=V1.3.19');
   if(!res.ok) throw Error();
   data=await res.json();
   restore();
