@@ -1,6 +1,6 @@
 const prefix = 'tw-vn-pwa:'+self.registration.scope+':';
-const cacheName = prefix+'V1.3.08';
-const assets = ['./','./index.html','./style.css?v=V1.3.08','./app.js?v=V1.3.08','./language.js?v=V1.3.08','./manifest.json','./data.json?v=V1.3.08',
+const cacheName = prefix+'V1.3.09';
+const assets = ['./','./index.html','./style.css?v=V1.3.09','./app.js?v=V1.3.09','./language.js?v=V1.3.09','./manifest.json','./data.json?v=V1.3.09',
   './icons/icon-180.png','./icons/icon-192.png','./icons/icon-512.png', './icons/flags/tw.png', './icons/flags/vn.png', './icons/flags/us.png'];
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
