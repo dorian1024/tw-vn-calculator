@@ -46,6 +46,6 @@
 
 ## 維護
 
-介面、樣式、互動與換算、薪資資料分別位於 index.html、style.css、app.js、data.json。manifest.json 和 icons/ 定義安裝資訊。更新離線資源時遞增 sw.js 的快取識別碼，關閉舊分頁再開啟即可採用新版。
+介面、樣式、互動與換算、薪資資料分別位於 index.html、style.css、app.js、data.json。manifest.json 和 icons/ 定義安裝資訊。更新離線資源時遞增 sw.js 的快取識別碼，並同步更新 index.html、app.js、sw.js 中的資源版本參數。瀏覽器啟用新版離線快取後會使用新版。
 
 一般修改可維持版本號，小型修正可使用 V1.0.1，功能新增可升至 V1.1。重大架構變動升至 V2.0 前須經使用者確認。
