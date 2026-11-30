@@ -67,21 +67,11 @@ function buildSettings(){
   }
 }
 
-const languageButtons = document.querySelectorAll('[data-language]');
 const inputIds = Object.keys(defaults).filter(id => id !== 'language');
 
 function localize() {
   const copy = strings();
-  document.documentElement.lang = state.language;
-  for (const button of languageButtons) {
-    const active = button.dataset.language === state.language;
-    button.setAttribute('aria-pressed', String(active));
-    if (active) {
-      get('languageFlag').src = button.querySelector('img').src;
-      get('languageName').textContent = button.textContent.trim();
-      get('languageName').lang = state.language;
-    }
-  }
+  renderToolLanguage(state.language);
   for (const [id, label] of Object.entries(originalLabels)) {
     get(id).textContent = copy.labels?.[id] ?? label;
   }
@@ -169,7 +159,7 @@ function sync(){
   render();
 }
 async function start(){
-  const res=await fetch('./data.json?v=V1.3.19');
+  const res=await fetch('./data.json?v=V1.3.20');
   if(!res.ok) throw Error();
   data=await res.json();
   restore();
@@ -184,56 +174,22 @@ async function start(){
       save();
     });
   }
-  const menu = get('languageMenu');
-  function closeLanguageMenu() {
-    menu.open = false;
-    get('languageTrigger').focus();
-  }
-  menu.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && menu.open) closeLanguageMenu();
+  bindToolMenus(language => {
+    state.language = language;
+    localize();
+    sync();
+    save();
   });
-  document.addEventListener('click', event => {
-    if (menu.open && !menu.contains(event.target)) menu.open = false;
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return;
+    restore();
+    localize();
+    sync();
   });
-  for (const button of languageButtons) {
-    button.addEventListener('click', () => {
-      closeLanguageMenu();
-      state.language = button.dataset.language;
-      localize();
-      sync();
-      save();
-    });
-  }
   get('reset').onclick=()=>{state={...defaults, language:state.language};sync();save();};
-  if('serviceWorker' in navigator){
-    const workers = navigator.serviceWorker;
-    let controller = workers.controller;
-    workers.addEventListener('controllerchange', () => {
-      const next = workers.controller;
-      if (controller && next && controller !== next) location.reload();
-      controller = next;
-    });
-    const registration = await workers.register('./sw.js', {updateViaCache:'none'});
-    let checkingForUpdate = false;
-    async function checkForUpdate() {
-      if (!navigator.onLine || checkingForUpdate) return;
-      checkingForUpdate = true;
-      try {
-        await registration.update();
-      } catch {
-        // Network access can disappear before the browser reports it.
-      } finally {
-        checkingForUpdate = false;
-      }
-    }
-    window.addEventListener('online', checkForUpdate);
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') checkForUpdate();
-    });
-    checkForUpdate();
-    await navigator.serviceWorker.ready;
+  await enableToolOffline(() => {
     offlineStatus = 'ready';
     get('offline').textContent = strings().ready;
-  }
+  });
 }
 start().catch(()=>{offlineStatus = 'error'; get('offline').textContent = strings().error;});

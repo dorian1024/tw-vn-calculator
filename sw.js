@@ -1,6 +1,6 @@
 const prefix = 'tw-vn-pwa:'+self.registration.scope+':';
-const cacheName = prefix+'V1.3.19';
-const assets = ['./','./index.html','./style.css?v=V1.3.19','./app.js?v=V1.3.19','./language.js?v=V1.3.19','./manifest.json','./data.json?v=V1.3.19',
+const cacheName = prefix+'V1.3.20';
+const assets = ['./','./index.html','./market.html','./tools.js?v=V1.3.20','./market.js?v=V1.3.20','./style.css?v=V1.3.20','./app.js?v=V1.3.20','./language.js?v=V1.3.20','./manifest.json','./data.json?v=V1.3.20',
   './icons/icon-180.png','./icons/icon-192.png','./icons/icon-512.png', './icons/flags/tw.png', './icons/flags/vn.png', './icons/flags/us.png'];
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
@@ -23,7 +23,11 @@ self.addEventListener('fetch',event=>{
     if(cached) return cached;
     try{return await fetch(event.request);}
     catch(error){
-      if(event.request.mode==='navigate') return await cache.match('./index.html');
+      if(event.request.mode==='navigate'){
+        const page = new URL(event.request.url);
+        page.search = '';
+        return await cache.match(page.href) ?? await cache.match('./index.html');
+      }
       throw error;
     }
   })());
