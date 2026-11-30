@@ -146,6 +146,11 @@ function render(){
     row.innerHTML=`<span><i class="dot" style="--tone:${tone(to,r.id)}"></i>${regionLabel(r,state.language)}</span><b>${valid&&Number.isFinite(value)?money(value,to)+(to==='vn'?'<small>'+compact(value)+'</small>':''):'—'}</b>`;
     get('rows').append(row);
   }
+  syncMoneyInput('amount', units[from], state.language);
+  for (const country of ['tw', 'vn']) {
+    syncMoneyInput(country + 'Custom', units[country], state.language);
+    syncMoneyInput(country + 'Price', units[country], state.language);
+  }
 }
 function sync(){
   for(const id of inputIds) get(id).value=state[id];
@@ -159,7 +164,7 @@ function sync(){
   render();
 }
 async function start(){
-  const res=await fetch('./data.json?v=V1.3.21');
+  const res=await fetch('./data.json?v=V1.3.22');
   if(!res.ok) throw Error();
   data=await res.json();
   restore();
