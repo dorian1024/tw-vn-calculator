@@ -1,5 +1,5 @@
 const prefix = 'tw-vn-pwa:'+self.registration.scope+':';
-const cacheName = prefix+'5';
+const cacheName = prefix+'6';
 const assets = ['./','./index.html','./style.css','./app.js','./manifest.json','./data.json',
   './icons/icon-180.png','./icons/icon-192.png','./icons/icon-512.png'];
 self.addEventListener('install',event=>{
