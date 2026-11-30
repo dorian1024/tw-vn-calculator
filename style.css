@@ -23,7 +23,7 @@
   white-space: nowrap;
   padding-inline: 8px;
 }
-.language-buttons img { width: 22px; height: auto; flex: none; }
+.language-buttons img { width: 16px; height: auto; flex: none; }
 .language-buttons button[aria-pressed="true"] {
   border-color: var(--accent);
   background: var(--chip);
