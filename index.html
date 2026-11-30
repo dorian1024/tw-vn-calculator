@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#133e33"><meta name="apple-mobile-web-app-capable" content="yes"><title>台越生活成本與購買力比較工具</title><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css?v=V1.3.21"><script defer src="language.js?v=V1.3.21"></script><script defer src="tools.js?v=V1.3.21"></script><script defer src="app.js?v=V1.3.21"></script></head>
-<body><header><div class="brand"><img src="icons/icon-192.png" alt=""><span id="brandText">台越購買力</span></div><div class="header-controls"><span id="versionText">V1.3.21</span><details id="toolsMenu" class="language-menu tools-menu">
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#133e33"><meta name="apple-mobile-web-app-capable" content="yes"><title>台越生活成本與購買力比較工具</title><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css?v=V1.3.22"><script defer src="language.js?v=V1.3.22"></script><script defer src="tools.js?v=V1.3.22"></script><script defer src="money-input.js?v=V1.3.22"></script><script defer src="app.js?v=V1.3.22"></script></head>
+<body><header><div class="brand"><img src="icons/icon-192.png" alt=""><span id="brandText">台越購買力</span></div><div class="header-controls"><span id="versionText">V1.3.22</span><details id="toolsMenu" class="language-menu tools-menu">
   <summary id="toolsLabel">工具</summary>
   <nav class="language-buttons">
     <a href="./" id="costLink" aria-current="page">生活成本</a>
@@ -13,7 +13,7 @@
   <button type="button" data-language="vi" lang="vi" aria-pressed="false"><img src="icons/flags/vn.png" width="16" alt="">Tiếng Việt</button>
   <button type="button" data-language="en" lang="en" aria-pressed="false"><img src="icons/flags/us.png" width="16" alt="">English</button>
 </div></details></div></header>
-<main><div class="intro"><div><h1 id="pageTitle">台越生活成本與購買力比較工具</h1><small>V1.1.20</small><p id="summaryText">用一筆消費占月收入的比例，比較兩地的生活負擔。</p></div><button id="reset">↺　恢復預設值</button></div>
+<main><div class="intro"><div><h1 id="pageTitle">台越生活成本與購買力比較工具</h1><small>V1.1.21</small><p id="summaryText">用一筆消費占月收入的比例，比較兩地的生活負擔。</p></div><button id="reset">↺　恢復預設值</button></div>
 <div class="layout"><section><h2 id="settingsTitle">收入與消費設定</h2><div id="settings"></div><label for="direction" id="directionLabel">換算方向</label><select id="direction"><option value="tw" id="twDirection">台灣換算至越南</option><option value="vn" id="vnDirection">越南換算至台灣</option></select><label for="amount"><span id="priceLabel">商品價格</span> <span id="currency"></span></label><input id="amount" type="number" min="0" step="any" inputmode="decimal"><div id="quick"></div></section>
 <div class="output"><article aria-live="polite"><div class="resulthead"><span class="pulse"></span> <span id="resultLabel">同等收入負擔</span></div><h2 id="result">—</h2><div id="short"></div><div class="metrics"><div><span id="shareLabel">占月收入比例</span><strong id="share">—</strong></div><div><span id="factorLabel">收入係數</span><strong id="factor">—</strong></div></div>
 <div class="income-basis">
