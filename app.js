@@ -134,7 +134,7 @@ function sync(){
   render();
 }
 async function start(){
-  const res=await fetch('./data.json');
+  const res=await fetch('./data.json?v=12');
   if(!res.ok) throw Error();
   data=await res.json();
   restore();
@@ -159,7 +159,11 @@ async function start(){
   }
   get('reset').onclick=()=>{state={...defaults, language:state.language};sync();save();};
   if('serviceWorker' in navigator){
-    await navigator.serviceWorker.register('./sw.js');
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    if (hadController) {
+      navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), {once:true});
+    }
+    await navigator.serviceWorker.register('./sw.js', {updateViaCache:'none'});
     await navigator.serviceWorker.ready;
     offlineStatus = 'ready';
     get('offline').textContent = strings().ready;

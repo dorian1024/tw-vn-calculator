@@ -1,9 +1,13 @@
 const prefix = 'tw-vn-pwa:'+self.registration.scope+':';
-const cacheName = prefix+'11';
-const assets = ['./','./index.html','./style.css','./app.js','./language.js','./manifest.json','./data.json',
+const cacheName = prefix+'12';
+const assets = ['./','./index.html','./style.css?v=12','./app.js?v=12','./language.js?v=12','./manifest.json','./data.json?v=12',
   './icons/icon-180.png','./icons/icon-192.png','./icons/icon-512.png', './icons/flags/tw.png', './icons/flags/vn.png', './icons/flags/us.png'];
 self.addEventListener('install',event=>{
-  event.waitUntil(caches.open(cacheName).then(cache=>cache.addAll(assets)));
+  event.waitUntil((async()=>{
+    const cache = await caches.open(cacheName);
+    await cache.addAll(assets.map(url => new Request(url, {cache:'reload'})));
+    await self.skipWaiting();
+  })());
 });
 self.addEventListener('activate',event=>{
   event.waitUntil((async()=>{
