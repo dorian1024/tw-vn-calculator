@@ -1,15 +1,27 @@
 'use strict';
 const get = id => document.getElementById(id);
 const key = 'lindaimi.tw-vn.v1';
-const defaults = {tw:'full', vn:'mekong', twCustom:'', vnCustom:'', direction:'tw', amount:'100'};
+const defaults = {tw:'full', vn:'zone-1', twCustom:'', vnCustom:'', direction:'tw', amount:'100'};
 const units = {tw:'TWD', vn:'VND'};
 const names = {tw:'台灣', vn:'越南'};
+const sources = {
+  full: 'https://www.stat.gov.tw/News_Content.aspx?n=3703&s=235863',
+  minimum: 'https://www.mol.gov.tw/1607/28162/28166/28180/70460/76761/76833/',
+  counties: 'https://www.dgbas.gov.tw/News_Content.aspx?n=3602&s=235514',
+  vietnam: 'https://www.nso.gov.vn/wp-content/uploads/2026/05/01-Sach-Bao-cao-lao-dong-viec-lam-2024.pdf',
+};
 const quick = {tw:[50,100,500,1000], vn:[10000,50000,100000,500000]};
 const number = (n, digits=2) => n.toLocaleString('zh-TW',{maximumFractionDigits:digits});
 const compact = n => n >= 1e6 ? number(n/1e6,3)+' triệu' : number(n/1000,3)+' K';
-const salary = r => r.monthly ?? r.annual/12;
-const tone = (country,id) => ({taichung:'#9b6aca',tainan:'#219a99',mekong:'#c89a35'}[id] ??
-  (country==='tw' ? '#3d85c8' : ['urban','new','outer','old'].includes(id) ? '#ce6262' : '#789181'));
+function salary(region){
+  if(region.members){
+    const total = region.members.reduce((sum, county) => sum + county.annual, 0);
+    return total / region.members.length / 12;
+  }
+  return region.monthly ?? region.annual / 12;
+}
+const tone = (country,id) => ({'chang-tou':'#9b6aca','nan-gao':'#219a99','zone-3':'#c89a35'}[id] ??
+  (country==='tw' ? '#3d85c8' : id==='zone-1' ? '#ce6262' : '#789181'));
 const parse = v => String(v).trim()==='' ? NaN : Number(v);
 let state = {...defaults};
 let data;
@@ -17,8 +29,19 @@ function restore(){
   try {
     const saved = JSON.parse(localStorage.getItem(key));
     if(!saved) return;
+    if(saved.tw === 'minimum2025') saved.tw = 'minimum';
+    const previousVietnamIncome = new Map([
+      ['urban', '10240000'], ['old', '9966000'], ['outer', '9042000'], ['fixed', '10000000'],
+      ['zone-4', '6400000'], ['mekong', '7189000'], ['new', '10455000'], ['rural', '7300000'],
+    ]).get(saved.vn);
+    if(previousVietnamIncome){
+      saved.vn = 'custom';
+      saved.vnCustom = previousVietnamIncome;
+    }
     for(const c of ['tw','vn']){
-      if(saved[c]==='custom'||data[c].some(r=>r.id===saved[c])) state[c]=saved[c];
+      const region = data[c].find(r => r.id === saved[c] || r.members?.some(m => m.id === saved[c]));
+      if(region) state[c] = region.id;
+      if(saved[c] === 'custom') state[c] = 'custom';
       if(typeof saved[c+'Custom']==='string') state[c+'Custom']=saved[c+'Custom'];
     }
     if(['tw','vn'].includes(saved.direction)) state.direction=saved.direction;
@@ -49,6 +72,11 @@ function render(){
     get(c+'Custom').setAttribute('aria-invalid',String(!valid));
     get(c+'Dot').style.setProperty('--tone',tone(c,state[c]));
     get(c+'Note').textContent=valid ? money(income(c),c)+(c==='vn'?'（'+compact(income(c))+'）':'')+'／月 · '+(region?.note??'自訂收入') : '請輸入大於零的月收入。';
+    const label = names[c] + ' · ' + (region?.name ?? '自訂收入');
+    get(c+'Basis').textContent = label + ' · ' + get(c+'Note').textContent;
+    const link = get(c+'Source');
+    link.hidden = !region;
+    if(region) link.href = c === 'vn' ? sources.vietnam : sources[region.id] ?? sources.counties;
   }
   const from=state.direction, to=from==='tw'?'vn':'tw';
   const amount=parse(state.amount), ratio=amount/income(from), factor=income(to)/income(from);
