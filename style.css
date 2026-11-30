@@ -13,3 +13,10 @@
 .income-basis p { color: #e1f0e4; margin: 8px 0 2px; }
 .income-basis a { color: #c9f0bc; display: inline-flex; align-items: center; min-height: 32px; }
 .income-basis a[hidden] { display: none; }
+
+.header-controls { display: flex; align-items: center; gap: 12px; }
+.header-controls select { width: auto; }
+@media (max-width: 480px) {
+  #versionText { display: none; }
+  .brand { white-space: normal; }
+}

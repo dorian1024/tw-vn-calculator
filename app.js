@@ -1,9 +1,8 @@
 'use strict';
 const get = id => document.getElementById(id);
 const key = 'tw-vn-calculator.settings';
-const defaults = {tw:'full', vn:'zone-1', twCustom:'', vnCustom:'', direction:'tw', amount:'100'};
+const defaults = {tw:'full', vn:'zone-1', twCustom:'', vnCustom:'', direction:'tw', amount:'100', language:'zh-Hant'};
 const units = {tw:'TWD', vn:'VND'};
-const names = {tw:'台灣', vn:'越南'};
 const sources = {
   full: 'https://www.stat.gov.tw/News_Content.aspx?n=3703&s=235863',
   minimum: 'https://www.mol.gov.tw/1607/28162/28166/28180/70460/76761/76833/',
@@ -11,7 +10,7 @@ const sources = {
   vietnam: 'https://www.nso.gov.vn/wp-content/uploads/2026/05/01-Sach-Bao-cao-lao-dong-viec-lam-2024.pdf',
 };
 const quick = {tw:[50,100,500,1000], vn:[10000,50000,100000,500000]};
-const number = (n, digits=2) => n.toLocaleString('zh-TW',{maximumFractionDigits:digits});
+const number = (n, digits=2) => n.toLocaleString(state.language === 'vi' ? 'vi-VN' : 'zh-TW',{maximumFractionDigits:digits});
 const compact = n => n >= 1e6 ? number(n/1e6,3)+' triệu' : number(n/1000,3)+' K';
 function salary(region){
   if(region.members){
@@ -25,10 +24,14 @@ const tone = (country,id) => ({'chang-tou':'#9b6aca','nan-gao':'#219a99','zone-3
 const parse = v => String(v).trim()==='' ? NaN : Number(v);
 let state = {...defaults};
 let data;
+let offlineStatus;
+const originalLabels = {};
+const strings = () => languages[state.language];
 function restore(){
   try {
     const saved = JSON.parse(localStorage.getItem(key));
     if(!saved) return;
+    if(saved.language === 'vi') state.language = 'vi';
     if(saved.tw === 'minimum2025') saved.tw = 'minimum';
     const previousVietnamIncome = new Map([
       ['urban', '10240000'], ['old', '9966000'], ['outer', '9042000'], ['fixed', '10000000'],
@@ -58,21 +61,36 @@ function money(value,c){
 }
 function buildSettings(){
   for(const c of ['tw','vn']){
-    const label=c==='tw'?'台灣':'越南';
-    get('settings').insertAdjacentHTML('beforeend',`<label for="${c}"><i class="dot" id="${c}Dot"></i>${label}月收入</label><select id="${c}"></select><div id="${c}Field"><label for="${c}Custom">自訂月收入（${units[c]}）</label><input id="${c}Custom" type="number" step="any" inputmode="decimal"></div><small id="${c}Note"></small>`);
-    for(const r of data[c]) get(c).add(new Option(r.name,r.id));
-    get(c).add(new Option('自訂收入','custom'));
+    get('settings').insertAdjacentHTML('beforeend',`<label for="${c}"><i class="dot" id="${c}Dot"></i><span id="${c}IncomeLabel"></span></label><select id="${c}"></select><div id="${c}Field"><label id="${c}CustomLabel" for="${c}Custom"></label><input id="${c}Custom" type="number" step="any" inputmode="decimal"></div><small id="${c}Note"></small>`);
   }
 }
+
+function localize() {
+  const copy = strings();
+  document.documentElement.lang = state.language;
+  for (const [id, label] of Object.entries(originalLabels)) {
+    get(id).textContent = copy.labels?.[id] ?? label;
+  }
+  document.title = get('pageTitle').textContent;
+  for (const c of ['tw', 'vn']) {
+    get(c+'IncomeLabel').textContent = copy.income(copy[c]);
+    get(c+'CustomLabel').textContent = copy.customIncome(units[c]);
+    get(c).replaceChildren();
+    for (const region of data[c]) get(c).add(new Option(regionLabel(region, state.language), region.id));
+    get(c).add(new Option(copy.custom, 'custom'));
+  }
+  if (offlineStatus) get('offline').textContent = copy[offlineStatus];
+}
 function render(){
+  const copy = strings();
   for(const c of ['tw','vn']){
     const region=data[c].find(r=>r.id===state[c]);
     const valid=Number.isFinite(income(c)) && income(c)>0;
     get(c+'Field').hidden=!!region;
     get(c+'Custom').setAttribute('aria-invalid',String(!valid));
     get(c+'Dot').style.setProperty('--tone',tone(c,state[c]));
-    get(c+'Note').textContent=valid ? money(income(c),c)+(c==='vn'?'（'+compact(income(c))+'）':'')+'／月 · '+(region?.note??'自訂收入') : '請輸入大於零的月收入。';
-    const label = names[c] + ' · ' + (region?.name ?? '自訂收入');
+    get(c+'Note').textContent=valid ? money(income(c),c)+(c==='vn'?'（'+compact(income(c))+'）':'')+copy.month+' · '+regionNote(region,c,state.language) : copy.invalidIncome;
+    const label = copy[c] + ' · ' + (region ? regionLabel(region,state.language) : copy.custom);
     get(c+'Basis').textContent = label + ' · ' + get(c+'Note').textContent;
     const link = get(c+'Source');
     link.hidden = !region;
@@ -85,16 +103,16 @@ function render(){
   get('amount').setAttribute('aria-invalid',String(!priceOK));
   get('currency').textContent='（'+units[from]+'）';
   get('result').textContent=valid?money(ratio*income(to),to):'—';
-  get('short').textContent=valid?(to==='vn'?compact(ratio*income(to))+' · ':'')+names[to]+'等值消費':priceOK?'請確認月收入與金額範圍。':'請輸入零或正數的商品價格。';
+  get('short').textContent=valid?(to==='vn'?compact(ratio*income(to))+' · ':'')+copy.equivalent(copy[to]):priceOK?copy.invalidRange:copy.invalidPrice;
   get('share').textContent=valid?number(ratio*100,4)+'%':'—';
   get('factor').textContent=valid?number(factor,6)+' '+units[to]+'/'+units[from]:'—';
-  get('caption').textContent='依目前'+names[from]+'收入，比較'+names[to]+'各地的同等負擔金額。';
+  get('caption').textContent=copy.compare(copy[from],copy[to]);
   get('rows').replaceChildren();
   for(const r of data[to]){
     const value=ratio*salary(r);
     const row=document.createElement('div');
     row.className='row';
-    row.innerHTML=`<span><i class="dot" style="--tone:${tone(to,r.id)}"></i>${r.name}</span><b>${valid&&Number.isFinite(value)?money(value,to)+(to==='vn'?'<small>'+compact(value)+'</small>':''):'—'}</b>`;
+    row.innerHTML=`<span><i class="dot" style="--tone:${tone(to,r.id)}"></i>${regionLabel(r,state.language)}</span><b>${valid&&Number.isFinite(value)?money(value,to)+(to==='vn'?'<small>'+compact(value)+'</small>':''):'—'}</b>`;
     get('rows').append(row);
   }
 }
@@ -113,19 +131,25 @@ async function start(){
   const res=await fetch('./data.json');
   if(!res.ok) throw Error();
   data=await res.json();
-  restore();buildSettings();sync();
+  restore();
+  for (const id of Object.keys(languages.vi.labels)) originalLabels[id] = get(id).textContent;
+  buildSettings();
+  localize();
+  sync();
   for(const id of Object.keys(defaults)){
     get(id).addEventListener(get(id).tagName==='SELECT'?'change':'input',()=>{
       state[id]=get(id).value;
-      if(id==='direction') sync(); else render();
+      if(id==='language') localize();
+      if(id==='language'||id==='direction') sync(); else render();
       save();
     });
   }
-  get('reset').onclick=()=>{state={...defaults};sync();save();};
+  get('reset').onclick=()=>{state={...defaults, language:state.language};sync();save();};
   if('serviceWorker' in navigator){
     await navigator.serviceWorker.register('./sw.js');
     await navigator.serviceWorker.ready;
-    get('offline').textContent='已可離線使用';
+    offlineStatus = 'ready';
+    get('offline').textContent = strings().ready;
   }
 }
-start().catch(()=>{get('offline').textContent='資料或離線快取載入失敗，請連線後重新整理。';});
+start().catch(()=>{offlineStatus = 'error'; get('offline').textContent = strings().error;});
