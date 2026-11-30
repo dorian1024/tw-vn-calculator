@@ -455,3 +455,41 @@ enableToolOffline(() => {
   marketOfflineStatus = 'error';
   marketGet('offline').textContent = languages[marketLanguage].error;
 });
+
+const quoteText = marketGet('quoteText');
+marketGet('quoteParse').addEventListener('click', () => {
+  const text = quoteText.value.toLowerCase().normalize('NFKC');
+  const match = text.match(/(\d[\d.,]*)\s*(tỷ|ty|triệu|trieu|k|萬|万)?/i);
+  const preview = marketGet('quotePreview');
+  if (!match || /\d[.,]\d{3}$/.test(match[1]) || /\d.*\d.*\d.*\d.*\d.*\d.*\d.*\d.*\d.*\d.*\d.*\d.*\d.*\d.*\d.*\d/.test(match[1])) {
+    preview.textContent = '請手動確認金額 / Check amount / Kiểm tra số tiền';
+    marketGet('quoteAmount').value = '';
+    return;
+  }
+  const amount = Number(match[1].replace(',', '.'));
+  const scale = { 'tỷ':1e9, ty:1e9, 'triệu':1e6, trieu:1e6, k:1e3, '萬':1e4, '万':1e4 }[match[2]] ?? 1;
+  marketGet('quoteAmount').value = Number.isFinite(amount * scale) ? String(amount * scale) : '';
+  marketGet('quoteCurrency').value = /twd|nt\$|台幣|台币|元|萬|万/.test(text) ? 'twd' : /vnd|vnđ|đồng|dong|tỷ|ty|triệu|trieu|k/.test(text) ? 'vnd' : '';
+  const unit = text.match(/(?:\/|每)\s*(m²|m2|平方米|平方公尺|kg|公斤|台斤|斤|坪|ha|公頃|公顷|g)/);
+  const units = {'m²':'m2','m2':'m2','平方米':'m2','平方公尺':'m2','公斤':'kg','台斤':'jin','斤':'jin','坪':'ping','公頃':'ha','公顷':'ha'};
+  marketGet('quoteUnit').value = unit ? (units[unit[1]] ?? unit[1]) : '';
+  preview.textContent = '請核對金額、幣別及單位 / Review before applying / Kiểm tra trước khi áp dụng';
+});
+marketGet('quoteApply').addEventListener('click', () => {
+  const amount = marketGet('quoteAmount').valueAsNumber;
+  const unit = marketGet('quoteUnit').value;
+  const currency = marketGet('quoteCurrency').value;
+  if (!Number.isFinite(amount) || amount < 0 || !unit || !currency) {
+    marketGet('quotePreview').textContent = '請填入有效金額及單位 / Enter amount and unit / Nhập số tiền và đơn vị';
+    return;
+  }
+  const desired = ['m2','ping','ha'].includes(unit) ? 'area' : 'weight';
+  if (mode !== desired) { modeField.value = desired; modeField.dispatchEvent(new Event('change', {bubbles:true})); }
+  marketGet(currency + 'Unit').value = unit;
+  marketGet(currency + 'Unit').dispatchEvent(new Event('input', {bubbles:true}));
+  marketGet(currency + 'Weight').value = '1';
+  marketGet(currency + 'Weight').dispatchEvent(new Event('input', {bubbles:true}));
+  marketGet(currency + 'Price').value = String(amount);
+  marketGet(currency + 'Price').dispatchEvent(new Event('input', {bubbles:true}));
+  marketGet('quotePreview').textContent = '已套用 / Applied / Đã áp dụng';
+});
