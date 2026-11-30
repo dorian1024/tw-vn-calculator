@@ -1,6 +1,6 @@
 'use strict';
 const get = id => document.getElementById(id);
-const key = 'lindaimi.tw-vn.v1';
+const key = 'tw-vn-calculator.settings';
 const defaults = {tw:'full', vn:'zone-1', twCustom:'', vnCustom:'', direction:'tw', amount:'100'};
 const units = {tw:'TWD', vn:'VND'};
 const names = {tw:'台灣', vn:'越南'};
