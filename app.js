@@ -10,8 +10,8 @@ const sources = {
   vietnam: 'https://www.nso.gov.vn/wp-content/uploads/2026/05/01-Sach-Bao-cao-lao-dong-viec-lam-2024.pdf',
 };
 const quick = {tw:[50,100,500,1000], vn:[10000,50000,100000,500000]};
-const number = (n, digits=2) => n.toLocaleString(state.language === 'vi' ? 'vi-VN' : 'zh-TW',{maximumFractionDigits:digits});
-const compact = n => n >= 1e6 ? number(n/1e6,3)+' triệu' : number(n/1000,3)+' K';
+const number = (n, digits=2) => n.toLocaleString(({vi:'vi-VN', en:'en-US'})[state.language] ?? 'zh-TW',{maximumFractionDigits:digits});
+const compact = n => n >= 1e6 ? number(n/1e6,3)+(state.language === 'en' ? ' million' : ' triệu') : number(n/1000,3)+' K';
 function salary(region){
   if(region.members){
     const total = region.members.reduce((sum, county) => sum + county.annual, 0);
@@ -31,7 +31,7 @@ function restore(){
   try {
     const saved = JSON.parse(localStorage.getItem(key));
     if(!saved) return;
-    if(saved.language === 'vi') state.language = 'vi';
+    if(Object.hasOwn(languages, saved.language)) state.language = saved.language;
     if(saved.tw === 'minimum2025') saved.tw = 'minimum';
     const previousVietnamIncome = new Map([
       ['urban', '10240000'], ['old', '9966000'], ['outer', '9042000'], ['fixed', '10000000'],
