@@ -25,7 +25,6 @@ const languages = {
     error: 'Không tải được dữ liệu hoặc bộ nhớ đệm. Hãy kết nối mạng và tải lại trang.',
     labels: {
       brandText: 'Sức mua Đài–Việt',
-      versionText: 'V1.3',
       pageTitle: 'Công cụ so sánh chi phí sinh hoạt và sức mua Đài Loan – Việt Nam',
       summaryText: 'So sánh gánh nặng chi tiêu qua tỷ lệ của một khoản chi trên thu nhập tháng.',
       reset: '↺ Khôi phục mặc định',
@@ -73,7 +72,6 @@ const languages = {
     error: 'Could not load the data or offline cache. Connect to the internet and reload.',
     labels: {
       brandText: 'Taiwan–Vietnam Purchasing Power',
-      versionText: 'V1.3',
       pageTitle: 'Taiwan–Vietnam Cost of Living and Purchasing Power Comparison',
       summaryText: 'Compare spending by how much of a monthly income it takes.',
       reset: '↺ Restore defaults',
