@@ -6,7 +6,7 @@ const units = {tw:'TWD', vn:'VND'};
 const sources = {
   full: 'https://www.stat.gov.tw/News_Content.aspx?n=3703&s=235863',
   minimum: 'https://www.mol.gov.tw/1607/28162/28166/28180/70460/76761/76833/',
-  counties: 'https://www.dgbas.gov.tw/News_Content.aspx?n=3602&s=235514',
+  counties: 'https://www.dgbas.gov.tw/News_Content.aspx?n=3602&s=236912',
   vietnam: 'https://www.nso.gov.vn/wp-content/uploads/2026/05/01-Sach-Bao-cao-lao-dong-viec-lam-2024.pdf',
 };
 const quick = {tw:[50,100,500,1000], vn:[10000,50000,100000,500000]};
@@ -164,7 +164,7 @@ function sync(){
   render();
 }
 async function start(){
-  const res=await fetch('./data.json?v=V1.3.27');
+  const res=await fetch('./data.json?v=V1.3.30');
   if(!res.ok) throw Error();
   data=await res.json();
   restore();

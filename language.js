@@ -53,7 +53,7 @@ const languages = {
       twPriceShareLabel: 'Tỷ lệ thu nhập tháng tại Đài Loan',
       vnPriceShareLabel: 'Tỷ lệ thu nhập tháng tại Việt Nam',
       dataTitle: 'Thông tin dữ liệu',
-      dataSummary: 'Đài Loan dùng mức lương tối thiểu tháng theo công bố của Bộ Lao động và trung vị lương thường xuyên năm 2025 của lao động toàn thời gian mang quốc tịch Đài Loan trong ngành công nghiệp và dịch vụ. Số liệu địa phương lấy trung vị tổng lương năm 2024, gồm tiền thưởng, chia cho 12. Các nhóm địa phương dùng trung bình cộng với trọng số bằng nhau. Ba vùng Việt Nam do công cụ quy ước và dùng thu nhập bình quân tháng ước tính của người làm công hưởng lương năm 2024. Thu nhập có thể gồm tiền thưởng, tiền làm thêm giờ và phụ cấp.',
+      dataSummary: 'Đài Loan dùng mức lương tối thiểu tháng theo công bố của Bộ Lao động và trung vị lương thường xuyên năm 2025 của lao động toàn thời gian mang quốc tịch Đài Loan trong ngành công nghiệp và dịch vụ. Số liệu địa phương lấy trung vị tổng lương năm 2025, gồm tiền thưởng, chia cho 12. Các nhóm địa phương dùng trung bình cộng với trọng số bằng nhau. Ba vùng Việt Nam do công cụ quy ước và dùng thu nhập bình quân tháng ước tính của người làm công hưởng lương năm 2024. Thu nhập có thể gồm tiền thưởng, tiền làm thêm giờ và phụ cấp.',
     },
     regions: {
       full: ['Lao động toàn thời gian mang quốc tịch Đài Loan', 'Trung vị lương thường xuyên tháng năm 2025 trong công nghiệp và dịch vụ'],
@@ -109,7 +109,7 @@ const languages = {
       twPriceShareLabel: 'Share of monthly income in Taiwan',
       vnPriceShareLabel: 'Share of monthly income in Vietnam',
       dataTitle: 'About the data',
-      dataSummary: 'Taiwan uses the statutory monthly minimum wage and the 2025 median regular monthly earnings of full-time Taiwanese employees in industry and services. Local figures use the 2024 median annual total earnings, including bonuses, divided by 12. Combined regions give each city or county equal weight. Vietnam uses 2024 estimated average monthly earnings of wage workers for the three regions defined by this tool. Earnings may include bonuses, overtime pay and allowances.',
+      dataSummary: 'Taiwan uses the statutory monthly minimum wage and the 2025 median regular monthly earnings of full-time Taiwanese employees in industry and services. Local figures use the 2025 median annual total earnings, including bonuses, divided by 12. Combined regions give each city or county equal weight. Vietnam uses 2024 estimated average monthly earnings of wage workers for the three regions defined by this tool. Earnings may include bonuses, overtime pay and allowances.',
     },
     regions: {
       full: ['Taiwanese full-time employees nationwide', '2025 median regular monthly earnings in industry and services'],
@@ -127,8 +127,8 @@ const languages = {
       'zone-3': ['Region 3 · Rural areas and the Mekong Delta', 'Rural areas outside Ho Chi Minh City and Hanoi, plus the entire Mekong Delta'],
     },
     vietnamNote: 'Estimated 2024 average monthly earnings of wage workers',
-    groupNote: 'Equal-weight average of 2024 local median annual earnings, including bonuses, divided by 12',
-    countyNote: '2024 median annual earnings of full-time Taiwanese employees, including bonuses, divided by 12',
+    groupNote: 'Equal-weight average of 2025 local median annual earnings, including bonuses, divided by 12',
+    countyNote: '2025 median annual earnings of full-time Taiwanese employees, including bonuses, divided by 12',
   },
 };
 
@@ -147,6 +147,6 @@ function regionNote(region, country, language) {
     return detail ?? copy.countyNote;
   }
   if (country === 'vn') return detail + ' · Ước tính thu nhập bình quân tháng của người làm công hưởng lương năm 2024';
-  if (region.members) return detail + ' · Bình quân các trung vị tổng lương năm 2024, gồm thưởng, chia cho 12';
-  return detail ?? 'Trung vị tổng lương năm 2024 của lao động toàn thời gian mang quốc tịch Đài Loan, gồm thưởng, chia cho 12';
+  if (region.members) return detail + ' · Bình quân các trung vị tổng lương năm 2025, gồm thưởng, chia cho 12';
+  return detail ?? 'Trung vị tổng lương năm 2025 của lao động toàn thời gian mang quốc tịch Đài Loan, gồm thưởng, chia cho 12';
 }
