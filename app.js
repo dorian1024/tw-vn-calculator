@@ -65,9 +65,15 @@ function buildSettings(){
   }
 }
 
+const languageButtons = document.querySelectorAll('[data-language]');
+const inputIds = Object.keys(defaults).filter(id => id !== 'language');
+
 function localize() {
   const copy = strings();
   document.documentElement.lang = state.language;
+  for (const button of languageButtons) {
+    button.setAttribute('aria-pressed', String(button.dataset.language === state.language));
+  }
   for (const [id, label] of Object.entries(originalLabels)) {
     get(id).textContent = copy.labels?.[id] ?? label;
   }
@@ -117,7 +123,7 @@ function render(){
   }
 }
 function sync(){
-  for(const id of Object.keys(defaults)) get(id).value=state[id];
+  for(const id of inputIds) get(id).value=state[id];
   get('quick').replaceChildren();
   for(const price of quick[state.direction]){
     const button=document.createElement('button');
@@ -136,11 +142,18 @@ async function start(){
   buildSettings();
   localize();
   sync();
-  for(const id of Object.keys(defaults)){
+  for(const id of inputIds){
     get(id).addEventListener(get(id).tagName==='SELECT'?'change':'input',()=>{
       state[id]=get(id).value;
-      if(id==='language') localize();
-      if(id==='language'||id==='direction') sync(); else render();
+      if(id==='direction') sync(); else render();
+      save();
+    });
+  }
+  for (const button of languageButtons) {
+    button.addEventListener('click', () => {
+      state.language = button.dataset.language;
+      localize();
+      sync();
       save();
     });
   }
