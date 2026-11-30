@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#133e33"><meta name="apple-mobile-web-app-capable" content="yes"><title>台越生活成本與購買力比較工具</title><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css?v=V1.3.09"><script defer src="language.js?v=V1.3.09"></script><script defer src="app.js?v=V1.3.09"></script></head>
-<body><header><div class="brand"><img src="icons/icon-192.png" alt=""><span id="brandText">台越購買力</span></div><div class="header-controls"><span id="versionText">V1.3.09</span><details id="languageMenu" class="language-menu">
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#133e33"><meta name="apple-mobile-web-app-capable" content="yes"><title>台越生活成本與購買力比較工具</title><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css?v=V1.3.19"><script defer src="language.js?v=V1.3.19"></script><script defer src="app.js?v=V1.3.19"></script></head>
+<body><header><div class="brand"><img src="icons/icon-192.png" alt=""><span id="brandText">台越購買力</span></div><div class="header-controls"><span id="versionText">V1.3.19</span><details id="languageMenu" class="language-menu">
   <summary id="languageTrigger"><img id="languageFlag" src="icons/flags/tw.png" width="16" alt=""><span id="languageName" lang="zh-Hant">正體中文</span></summary>
   <div class="language-buttons" role="group" aria-label="語言 / Ngôn ngữ / Language">
   <button type="button" data-language="zh-Hant" lang="zh-Hant" aria-pressed="true"><img src="icons/flags/tw.png" width="16" alt="">正體中文</button>
@@ -18,4 +18,17 @@
   <a id="vnSource" hidden>越南資料來源</a>
 </div></article>
 <section><h2 id="comparisonTitle">各地區即時對照</h2><p class="sub" id="caption"></p><div id="rows"></div></section></div></div>
+<section class="price-comparison" aria-labelledby="actualPriceTitle">
+  <h2 id="actualPriceTitle">兩地實價比較</h2>
+  <p class="sub" id="actualPriceHelp">輸入同一商品在兩地的售價，按上方選定的月收入比較。</p>
+  <div class="price-comparison-inputs">
+    <div><label id="twPriceLabel" for="twPrice">台灣售價（TWD）</label><input id="twPrice" type="number" min="0" step="any" inputmode="decimal"></div>
+    <div><label id="vnPriceLabel" for="vnPrice">越南售價（VND）</label><input id="vnPrice" type="number" min="0" step="any" inputmode="decimal"></div>
+  </div>
+  <div class="price-comparison-results" aria-live="polite">
+    <div><span id="twPriceShareLabel">台灣占月收入</span><b id="twPriceShare">—</b></div>
+    <div><span id="vnPriceShareLabel">越南占月收入</span><b id="vnPriceShare">—</b></div>
+    <p id="priceComparisonResult"></p>
+  </div>
+</section>
 <footer><b id="dataTitle">資料說明</b><p id="dataSummary">法定最低月薪採勞動部公告金額。台灣全國本國籍全時員工薪資採主計總處 2025 年（民國 114 年）工業及服務業每月經常性薪資中位數，縣市採 2024 年本國籍全時受僱員工含獎金的全年總薪資中位數除以十二。基隆新北、桃竹苗、中彰投、雲嘉澎、南高屏與宜花東採各成員縣市中位數的等權平均，作為地區參考值。越南三區為本工具自訂分區，採越南統計局 2024 年受僱者平均月工作收入估算。工作收入可能含獎金、加班費及津貼。</p><p id="offline" role="status"></p></footer></main></body></html>
