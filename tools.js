@@ -1,17 +1,19 @@
 'use strict';
 
-const toolNames = {
-  'zh-Hant': ['工具', '生活成本', '市場單位翻譯機'],
-  vi: ['Công cụ', 'Chi phí sinh hoạt', 'Công cụ quy đổi đơn vị'],
-  en: ['Tools', 'Cost of living', 'Market unit converter'],
+const toolNavigationCopy = {
+  'zh-Hant': ['工具', '生活成本', '比較消費與收入負擔', '市場單位翻譯機', '換算單價、重量與面積'],
+  vi: ['Công cụ', 'Chi phí sinh hoạt', 'So sánh chi tiêu theo thu nhập', 'Quy đổi đơn vị', 'Đổi đơn giá, khối lượng và diện tích'],
+  en: ['Tools', 'Cost of living', 'Compare spending relative to income', 'Market unit converter', 'Convert unit prices, weight and area'],
 };
 
 function renderToolLanguage(language) {
   document.documentElement.lang = language;
-  const [menu, cost, market] = toolNames[language];
-  document.getElementById('toolsLabel').textContent = menu;
+  const [navigation, cost, costDescription, market, marketDescription] = toolNavigationCopy[language];
+  document.getElementById('toolNavigation').setAttribute('aria-label', navigation);
   document.getElementById('costLink').textContent = cost;
+  document.getElementById('costDescription').textContent = costDescription;
   document.getElementById('marketLink').textContent = market;
+  document.getElementById('marketDescription').textContent = marketDescription;
   for (const button of document.querySelectorAll('[data-language]')) {
     const active = button.dataset.language === language;
     button.setAttribute('aria-pressed', String(active));
@@ -25,17 +27,14 @@ function renderToolLanguage(language) {
 
 function bindToolMenus(onChange) {
   const languageMenu = document.getElementById('languageMenu');
-  const toolsMenu = document.getElementById('toolsMenu');
-  for (const menu of [languageMenu, toolsMenu]) {
-    menu.addEventListener('keydown', event => {
-      if (event.key !== 'Escape' || !menu.open) return;
-      menu.open = false;
-      menu.querySelector('summary').focus();
-    });
-    document.addEventListener('click', event => {
-      if (menu.open && !menu.contains(event.target)) menu.open = false;
-    });
-  }
+  languageMenu.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !languageMenu.open) return;
+    languageMenu.open = false;
+    languageMenu.querySelector('summary').focus();
+  });
+  document.addEventListener('click', event => {
+    if (!languageMenu.contains(event.target)) languageMenu.open = false;
+  });
   for (const button of languageMenu.querySelectorAll('[data-language]')) {
     button.addEventListener('click', () => {
       languageMenu.open = false;

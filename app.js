@@ -164,7 +164,7 @@ function sync(){
   render();
 }
 async function start(){
-  const res=await fetch('./data.json?v=V1.3.26');
+  const res=await fetch('./data.json?v=V1.3.27');
   if(!res.ok) throw Error();
   data=await res.json();
   restore();
