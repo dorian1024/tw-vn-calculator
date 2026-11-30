@@ -72,7 +72,13 @@ function localize() {
   const copy = strings();
   document.documentElement.lang = state.language;
   for (const button of languageButtons) {
-    button.setAttribute('aria-pressed', String(button.dataset.language === state.language));
+    const active = button.dataset.language === state.language;
+    button.setAttribute('aria-pressed', String(active));
+    if (active) {
+      get('languageFlag').src = button.querySelector('img').src;
+      get('languageName').textContent = button.textContent.trim();
+      get('languageName').lang = state.language;
+    }
   }
   for (const [id, label] of Object.entries(originalLabels)) {
     get(id).textContent = copy.labels?.[id] ?? label;
@@ -134,7 +140,7 @@ function sync(){
   render();
 }
 async function start(){
-  const res=await fetch('./data.json?v=12');
+  const res=await fetch('./data.json?v=V1.3.08');
   if(!res.ok) throw Error();
   data=await res.json();
   restore();
@@ -149,8 +155,20 @@ async function start(){
       save();
     });
   }
+  const menu = get('languageMenu');
+  function closeLanguageMenu() {
+    menu.open = false;
+    get('languageTrigger').focus();
+  }
+  menu.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menu.open) closeLanguageMenu();
+  });
+  document.addEventListener('click', event => {
+    if (menu.open && !menu.contains(event.target)) menu.open = false;
+  });
   for (const button of languageButtons) {
     button.addEventListener('click', () => {
+      closeLanguageMenu();
       state.language = button.dataset.language;
       localize();
       sync();
