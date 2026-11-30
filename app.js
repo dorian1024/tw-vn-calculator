@@ -140,7 +140,7 @@ function sync(){
   render();
 }
 async function start(){
-  const res=await fetch('./data.json?v=V1.3.08');
+  const res=await fetch('./data.json?v=V1.3.09');
   if(!res.ok) throw Error();
   data=await res.json();
   restore();
@@ -177,11 +177,31 @@ async function start(){
   }
   get('reset').onclick=()=>{state={...defaults, language:state.language};sync();save();};
   if('serviceWorker' in navigator){
-    const hadController = Boolean(navigator.serviceWorker.controller);
-    if (hadController) {
-      navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), {once:true});
+    const workers = navigator.serviceWorker;
+    let controller = workers.controller;
+    workers.addEventListener('controllerchange', () => {
+      const next = workers.controller;
+      if (controller && next && controller !== next) location.reload();
+      controller = next;
+    });
+    const registration = await workers.register('./sw.js', {updateViaCache:'none'});
+    let checkingForUpdate = false;
+    async function checkForUpdate() {
+      if (!navigator.onLine || checkingForUpdate) return;
+      checkingForUpdate = true;
+      try {
+        await registration.update();
+      } catch {
+        // Network access can disappear before the browser reports it.
+      } finally {
+        checkingForUpdate = false;
+      }
     }
-    await navigator.serviceWorker.register('./sw.js', {updateViaCache:'none'});
+    window.addEventListener('online', checkForUpdate);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') checkForUpdate();
+    });
+    checkForUpdate();
     await navigator.serviceWorker.ready;
     offlineStatus = 'ready';
     get('offline').textContent = strings().ready;
