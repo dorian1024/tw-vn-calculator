@@ -69,3 +69,5 @@
 .market-weight { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
 .market-unit-price { display: block; margin-top: 16px; font-size: 1.12rem; font-weight: 700; overflow-wrap: anywhere; }
 @media (max-width: 760px) { .market-layout { grid-template-columns: 1fr; } }
+.market-mode-field { max-width: 300px; margin-bottom: 16px; }
+.market-layout small[hidden] { display: none; }

@@ -2,7 +2,7 @@
 
 const toolNames = {
   'zh-Hant': ['工具', '生活成本', '市場單位翻譯機'],
-  vi: ['Công cụ', 'Chi phí sinh hoạt', 'Quy đổi đơn giá theo cân nặng'],
+  vi: ['Công cụ', 'Chi phí sinh hoạt', 'Công cụ quy đổi đơn vị'],
   en: ['Tools', 'Cost of living', 'Market unit converter'],
 };
 
