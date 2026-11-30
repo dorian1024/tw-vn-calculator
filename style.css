@@ -90,3 +90,6 @@ input[hidden] { display: none; }
   .tools-menu { position: static; }
   .tools-menu nav { inset-inline: 0 auto; min-width: min(200px, 100%); }
 }
+.rate-status { margin-top: 8px; }
+.rate-status a { color: var(--accent); }
+.rate-status a[hidden] { display: none; }
