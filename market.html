@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#133e33"><meta name="apple-mobile-web-app-capable" content="yes"><title>市場單位翻譯機</title><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css?v=V1.3.25"><script defer src="language.js?v=V1.3.25"></script><script defer src="tools.js?v=V1.3.25"></script><script defer src="money-input.js?v=V1.3.25"></script><script defer src="market.js?v=V1.3.25"></script></head>
-<body><header><div class="brand"><img src="icons/icon-192.png" alt=""><span id="brandText">台越購買力</span></div><div class="header-controls"><span id="versionText">V1.3.25</span><details id="toolsMenu" class="language-menu tools-menu">
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#133e33"><meta name="apple-mobile-web-app-capable" content="yes"><title>市場單位翻譯機</title><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css?v=V1.3.26"><script defer src="language.js?v=V1.3.26"></script><script defer src="tools.js?v=V1.3.26"></script><script defer src="money-input.js?v=V1.3.26"></script><script defer src="market.js?v=V1.3.26"></script></head>
+<body><header><div class="brand"><img src="icons/icon-192.png" alt=""><span id="brandText">台越購買力</span></div><div class="header-controls"><span id="versionText">V1.3.26</span><details id="toolsMenu" class="language-menu tools-menu">
   <summary id="toolsLabel">工具</summary>
   <nav class="language-buttons">
     <a href="./" id="costLink">生活成本</a>
@@ -13,7 +13,7 @@
   <button type="button" data-language="vi" lang="vi" aria-pressed="false"><img src="icons/flags/vn.png" width="16" alt="">Tiếng Việt</button>
   <button type="button" data-language="en" lang="en" aria-pressed="false"><img src="icons/flags/us.png" width="16" alt="">English</button>
 </div></details></div></header><main>
-<div class="intro"><div><h1 data-market-copy="title">市場單位翻譯機</h1><small>V1.4.1</small>
+<div class="intro"><div><h1 data-market-copy="title">市場單位翻譯機</h1><small>V1.4.2</small>
 <p data-market-copy="help">輸入價格和重量，換成每公斤單價再比較。</p></div></div>
 <div class="market-mode-field">
   <label for="marketOperation" data-market-copy="operation">操作方式</label>
@@ -27,14 +27,14 @@
     <option value="area" data-market-copy="areaMode">土地面積</option>
   </select>
 </div>
-<section><h2>貼上報價 / Paste a quote / Dán báo giá</h2>
-<label for="quoteText">報價 / Quote / Báo giá</label><input id="quoteText" type="text" placeholder="1,2 triệu/m²">
-<button id="quoteParse" type="button">辨識 / Parse / Nhận diện</button>
+<section id="quoteEntry"><h2 data-market-copy="quoteTitle">貼上報價</h2>
+<label for="quoteText" data-market-copy="quoteLabel">報價</label><input id="quoteText" type="text" placeholder="1,2 triệu/m²">
+<button id="quoteParse" type="button" data-market-copy="quoteParse">辨識</button>
 <p id="quotePreview" role="status"></p>
-<label for="quoteAmount">金額 / Amount / Số tiền</label><input id="quoteAmount" type="number" min="0" step="any">
-<label for="quoteCurrency">幣別 / Currency / Tiền tệ</label><select id="quoteCurrency"><option value="">請選擇 / Choose / Chọn</option><option value="vnd">VND</option><option value="twd">TWD</option></select>
-<label for="quoteUnit">單位 / Unit / Đơn vị</label><select id="quoteUnit"><option value="">請選擇 / Choose / Chọn</option><option value="kg">kg</option><option value="jin">台斤</option><option value="g">g</option><option value="m2">m²</option><option value="ping">坪</option><option value="ha">ha</option></select>
-<button id="quoteApply" type="button">套用 / Apply / Áp dụng</button>
+<label for="quoteAmount" data-market-copy="quoteAmount">金額</label><input id="quoteAmount" type="number" min="0" step="any">
+<label for="quoteCurrency" data-market-copy="quoteCurrency">幣別</label><select id="quoteCurrency"><option value="" data-market-copy="quoteChoose">請選擇</option><option value="vnd">VND</option><option value="twd">TWD</option></select>
+<label for="quoteUnit" data-market-copy="quoteUnit">單位</label><select id="quoteUnit"><option value="" data-market-copy="quoteChoose">請選擇</option><option value="kg">kg</option><option value="jin" data-market-copy="quoteJin">台斤</option><option value="g">g</option><option value="m2">m²</option><option value="ping" data-market-copy="quotePing">坪</option><option value="ha">ha</option></select>
+<button id="quoteApply" type="button" data-market-copy="quoteApply">套用</button>
 </section>
 <div class="layout market-layout">
 <section aria-labelledby="twdTitle">

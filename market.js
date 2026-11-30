@@ -93,6 +93,57 @@ const operations = {
   },
 };
 
+const quoteCopy = {
+  "zh-Hant": {
+    "quoteTitle": "貼上報價",
+    "quoteLabel": "報價",
+    "quoteParse": "辨識",
+    "quoteAmount": "金額",
+    "quoteCurrency": "幣別",
+    "quoteUnit": "單位",
+    "quoteChoose": "請選擇",
+    "quoteApply": "套用",
+    "quoteCheck": "請手動確認金額",
+    "quoteReady": "請核對金額、幣別及單位",
+    "quoteInvalid": "請填入有效金額、幣別及單位",
+    "quoteApplied": "已套用",
+    "quoteJin": "台斤",
+    "quotePing": "坪"
+  },
+  "vi": {
+    "quoteTitle": "Dán báo giá",
+    "quoteLabel": "Báo giá",
+    "quoteParse": "Nhận diện",
+    "quoteAmount": "Số tiền",
+    "quoteCurrency": "Tiền tệ",
+    "quoteUnit": "Đơn vị",
+    "quoteChoose": "Vui lòng chọn",
+    "quoteApply": "Áp dụng",
+    "quoteCheck": "Hãy kiểm tra số tiền",
+    "quoteReady": "Kiểm tra số tiền, tiền tệ và đơn vị trước khi áp dụng",
+    "quoteInvalid": "Nhập số tiền hợp lệ, tiền tệ và đơn vị",
+    "quoteApplied": "Đã áp dụng",
+    "quoteJin": "Cân Đài Loan",
+    "quotePing": "Bình Đài Loan"
+  },
+  "en": {
+    "quoteTitle": "Paste a quote",
+    "quoteLabel": "Quote",
+    "quoteParse": "Parse",
+    "quoteAmount": "Amount",
+    "quoteCurrency": "Currency",
+    "quoteUnit": "Unit",
+    "quoteChoose": "Choose",
+    "quoteApply": "Apply",
+    "quoteCheck": "Check the amount manually",
+    "quoteReady": "Review the amount, currency and unit before applying",
+    "quoteInvalid": "Enter a valid amount, currency and unit",
+    "quoteApplied": "Applied",
+    "quoteJin": "Taiwanese catty",
+    "quotePing": "Taiwanese ping"
+  }
+};
+
 const rateCopy = {
   'zh-Hant': {
     useOnlineRate: '自動匯率', rateManual: '使用自訂匯率。',
@@ -125,7 +176,7 @@ const quantities = {
 const marketGet = id => document.getElementById(id);
 const modeField = marketGet('marketMode');
 const rateButtons = document.querySelectorAll('[data-rate]');
-const fields = document.querySelectorAll('main input, main select:not(#marketMode, #marketOperation)');
+const fields = document.querySelectorAll('main input:not(#quoteEntry input), main select:not(#marketMode, #marketOperation, #quoteEntry select)');
 let mode = readSettings(marketKey).mode === 'area' ? 'area' : 'weight';
 const operationField = marketGet('marketOperation');
 let operation = readSettings(marketKey).operation === 'compare' ? 'compare' : 'linked';
@@ -146,6 +197,7 @@ function marketCopy() {
     ...modeLabels[marketLanguage],
     ...operations[marketLanguage],
     ...rateCopy[marketLanguage],
+    ...quoteCopy[marketLanguage],
     ...(mode === 'area' ? areaCopy[marketLanguage] : {}),
   };
 }
@@ -456,13 +508,18 @@ enableToolOffline(() => {
   marketGet('offline').textContent = languages[marketLanguage].error;
 });
 
+function quoteStatus(key) {
+  const status = marketGet('quotePreview');
+  status.dataset.marketCopy = key;
+  status.textContent = quoteCopy[marketLanguage][key];
+}
+
 const quoteText = marketGet('quoteText');
 marketGet('quoteParse').addEventListener('click', () => {
   const text = quoteText.value.toLowerCase().normalize('NFKC');
   const match = text.match(/(\d[\d.,]*)\s*(tỷ|ty|triệu|trieu|k|萬|万)?/i);
-  const preview = marketGet('quotePreview');
   if (!match || /\d[.,]\d{3}$/.test(match[1]) || /\d.*\d.*\d.*\d.*\d.*\d.*\d.*\d.*\d.*\d.*\d.*\d.*\d.*\d.*\d.*\d/.test(match[1])) {
-    preview.textContent = '請手動確認金額 / Check amount / Kiểm tra số tiền';
+    quoteStatus('quoteCheck');
     marketGet('quoteAmount').value = '';
     return;
   }
@@ -473,14 +530,14 @@ marketGet('quoteParse').addEventListener('click', () => {
   const unit = text.match(/(?:\/|每)\s*(m²|m2|平方米|平方公尺|kg|公斤|台斤|斤|坪|ha|公頃|公顷|g)/);
   const units = {'m²':'m2','m2':'m2','平方米':'m2','平方公尺':'m2','公斤':'kg','台斤':'jin','斤':'jin','坪':'ping','公頃':'ha','公顷':'ha'};
   marketGet('quoteUnit').value = unit ? (units[unit[1]] ?? unit[1]) : '';
-  preview.textContent = '請核對金額、幣別及單位 / Review before applying / Kiểm tra trước khi áp dụng';
+  quoteStatus('quoteReady');
 });
 marketGet('quoteApply').addEventListener('click', () => {
   const amount = marketGet('quoteAmount').valueAsNumber;
   const unit = marketGet('quoteUnit').value;
   const currency = marketGet('quoteCurrency').value;
   if (!Number.isFinite(amount) || amount < 0 || !unit || !currency) {
-    marketGet('quotePreview').textContent = '請填入有效金額及單位 / Enter amount and unit / Nhập số tiền và đơn vị';
+    quoteStatus('quoteInvalid');
     return;
   }
   const desired = ['m2','ping','ha'].includes(unit) ? 'area' : 'weight';
@@ -491,5 +548,5 @@ marketGet('quoteApply').addEventListener('click', () => {
   marketGet(currency + 'Weight').dispatchEvent(new Event('input', {bubbles:true}));
   marketGet(currency + 'Price').value = String(amount);
   marketGet(currency + 'Price').dispatchEvent(new Event('input', {bubbles:true}));
-  marketGet('quotePreview').textContent = '已套用 / Applied / Đã áp dụng';
+  quoteStatus('quoteApplied');
 });
